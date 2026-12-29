@@ -1,0 +1,51 @@
+{
+  "name": "@holoscripts/fx",
+  "version": "0.7.0",
+  "description": "An object-oriented, fully typed layer over every FiveM native, for TypeScript and JavaScript resources.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Holo-Scripts/fx-oop.git"
+  },
+  "type": "module",
+  "sideEffects": [
+    "./dist/client/index.js",
+    "./dist/client/side.js",
+    "./dist/server/index.js",
+    "./dist/server/side.js"
+  ],
+  "exports": {
+    "./client": {
+      "types": "./dist/client/index.d.ts",
+      "default": "./dist/client/index.js"
+    },
+    "./server": {
+      "types": "./dist/server/index.d.ts",
+      "default": "./dist/server/index.js"
+    },
+    "./shared": {
+      "types": "./dist/shared/index.d.ts",
+      "default": "./dist/shared/index.js"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "client": [
+        "./dist/client/index.d.ts"
+      ],
+      "server": [
+        "./dist/server/index.d.ts"
+      ],
+      "shared": [
+        "./dist/shared/index.d.ts"
+      ]
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.tsbuildinfo"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

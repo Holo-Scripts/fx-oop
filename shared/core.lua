@@ -32,7 +32,8 @@ local allTypes = {} -- in load order, for setDebug
 ---@type table<table, fx.TypeDef>
 local byMT = {} -- instance metatable -> type
 
--- one wrapper per handle, shared by Entity / Ped / Vehicle / Object
+-- wrapper of each entity, shared by Entity / Ped / Vehicle / Object. Natives also give a handle as another class
+-- (GET_PED_INDEX_FROM_ENTITY_INDEX on a vehicle): the wrappers of the other classes are in T.others.
 ---@type table<integer, fx.Wrapper>
 local entityCache = setmetatable({}, { __mode = "v" })
 rt.entityCache = entityCache
@@ -60,6 +61,7 @@ function rt.defineType(name, opts)
     mt = { __name = "fx." .. name },
   }
   T.cache = (T.kind == "entity") and entityCache or setmetatable({}, { __mode = "v" })
+  if T.kind == "entity" then T.others = setmetatable({}, { __mode = "v" }) end
   T.nulls = opts.nulls or { [0] = true }
   types[name] = T
   allTypes[#allTypes + 1] = T
@@ -109,6 +111,25 @@ function rt.typeOf(name) rt.require(name); return types[name] end
 ---@param fmt string
 ---@param ... any
 local function errorf(level, fmt, ...) error(fmt:format(...), level + 1) end
+
+--- Drops the wrappers of a handle, whatever their class.
+---@param h integer
+local function forgetEntity(h)
+  entityCache[h] = nil
+  for i = 1, #allTypes do
+    local others = allTypes[i].others
+    if others then others[h] = nil end
+  end
+end
+
+--- The game gave the class of the entity: a wrapper of another class in its place is a wrong guess, or belongs to an
+--- entity that had the handle before.
+---@param h integer
+---@param o fx.Wrapper
+function rt.setEntityWrapper(h, o)
+  forgetEntity(h)
+  entityCache[h] = o
+end
 
 ---@param T fx.TypeDef
 local function buildInstanceMT(T)
@@ -196,6 +217,7 @@ function rt.finalize(T)
   local wrap = T.wrap
   if not wrap then
     if T.kind == "entity" then
+      local others = T.others --[[@as table<integer, fx.Wrapper>]]
       ---@param h any A handle, or a wrapper (returned as is)
       ---@return fx.Wrapper?
       wrap = function(h)
@@ -206,9 +228,18 @@ function rt.finalize(T)
         if config.debug and entityType and DoesEntityExist(h) and GetEntityType(h) ~= entityType then
           errorf(3, "%s(%s): handle is not a %s (GetEntityType = %s)", name, tostring(h), name, tostring(GetEntityType(h)))
         end
-        o = setmetatable({ handle = h }, mt)
-        cache[h] = o
-        return o
+        local own = others[h]
+        if own == nil then
+          own = setmetatable({ handle = h }, mt)
+          -- a plain Entity was wrapped before the entity had a type: it gives its place
+          if o ~= nil and byMT[getmetatable(o)].entityType then others[h] = own; return own end
+        elseif o ~= nil then
+          return own
+        else
+          others[h] = nil
+        end
+        cache[h] = own
+        return own
       end
     else
       local nulls = T.nulls --[[@as table<integer, true>]]
@@ -311,13 +342,15 @@ function rt.lazyWrap(name)
   end
 end
 
---- Drops a destroyed wrapper from its cache.
+--- Drops a destroyed wrapper from its cache, with the wrappers other classes have for the same entity.
 ---@param self fx.Wrapper
 function rt.forget(self)
   local h = rawget(self, "handle")
   local T = types[(getmetatable(self).__name or ""):sub(4)]
-  local cache = T and T.cache or entityCache
-  if h and cache[h] == self then cache[h] = nil end
+  if not h or not T then return end
+  if T.kind == "entity" then return forgetEntity(h) end
+  local cache = T.cache --[[@as table<any, fx.Wrapper>]]
+  if cache[h] == self then cache[h] = nil end
 end
 
 ---@param x fx.Wrapper|integer

@@ -1,0 +1,14 @@
+export declare const FiringPatternHashes: Readonly<{
+    readonly FIRING_PATTERN_DEFAULT: 0;
+    readonly FIRING_PATTERN_BURST_FIRE: -687903391;
+    readonly FIRING_PATTERN_BURST_FIRE_DRIVEBY: -753768974;
+    readonly FIRING_PATTERN_FULL_AUTO: -957453492;
+    readonly FIRING_PATTERN_SINGLE_SHOT: 1566631136;
+    readonly FIRING_PATTERN_DELAY_FIRE_BY_ONE_SEC: 2055493265;
+    readonly FIRING_PATTERN_BURST_FIRE_HELI: -1857128337;
+    readonly FIRING_PATTERN_SHORT_BURSTS: 445831135;
+    readonly FIRING_PATTERN_BURST_FIRE_MICRO: 1122960381;
+    readonly FIRING_PATTERN_SLOW_FIRE_TANK: -490063247;
+    readonly FIRING_PATTERN_TAMPA_MORTAR: -1842093953;
+}>;
+export type FiringPatternHashes = (typeof FiringPatternHashes)[keyof typeof FiringPatternHashes];

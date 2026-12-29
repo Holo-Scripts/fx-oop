@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.7.0 (2026-12-29)
+
+API change: minor.
+
+### Features
+
+- **ts**: let a resource type ctx.player on the server
+- **ts**: drop System.wait and export delayAsync (breaking)
+- **ts**: print vectors and quaternions as CfxLua does
+- **ts**: tag the members of deprecated natives
+- **ts**: give TimeoutError its timeout, as in Lua
+- **ts**: replicate StateBag.set by default on the server
+
+### Fixes
+
+- **ts**: make both npm packages publishable
+- **ts**: keep an instance member whose name a static of the mixin has
+- keep the wrapper of an entity when its handle is wrapped as another class
+- capture rawequal when the entity mixins load
+
+No change in the public API.
+
+## TypeScript
+
+First release of the npm package.
+
 ## v0.6.0 (2026-11-22)
 
 API change: major.

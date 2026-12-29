@@ -4,3 +4,5 @@ CHANGELOG.md export-ignore
 CONTRIBUTING.md export-ignore
 natives-by-hand.tsv export-ignore
 bundle export-ignore
+npm export-ignore
+npm/** linguist-generated

@@ -1,4 +1,4 @@
--- fx 0.6.0 (client, eager): https://github.com/JustGodWork/fx-oop
+-- fx 0.7.0 (client, eager): https://github.com/Holo-Scripts/fx-oop
 -- MIT License, Copyright (c) 2026 JustGodWork
 local FX_BUNDLE={
 ["shared/channel.lua"]=function(...)
@@ -235,6 +235,7 @@ statics={},staticGetters={},staticSetters={},
 mt={__name="fx."..ga},
 }
 ja.cache=(ja.kind=="entity")and fa or B({},{__mode="v"})
+if ja.kind=="entity"then ja.others=B({},{__mode="v"})end
 ja.nulls=ha.nulls or{[0]=true}
 ca[ga]=ja
 da[#da+1]=ja
@@ -264,289 +265,311 @@ function ba.require(ga)return d[ga]end
 function ba.typeOf(ga)ba.require(ga);return ca[ga]end
 local function ga(ha,ia,...)u(ia:format(...),ha+1)end
 local function ha(ia)
-local ja,ka,la,ma,na=ia.name,ia.methods,ia.getters,ia.setters,ia.mt
-local function oa(pa,qa)
-local ra=ka[qa]
-if ra~=nil then return ra end
-local sa=la[qa]
-if sa~=nil then return sa(pa)end
+fa[ia]=nil
+for ja=1,#da do
+local ka=da[ja].others
+if ka then ka[ia]=nil end
+end
+end
+function ba.setEntityWrapper(ia,ja)
+ha(ia)
+fa[ia]=ja
+end
+local function ia(ja)
+local ka,la,ma,na,oa=ja.name,ja.methods,ja.getters,ja.setters,ja.mt
+local function pa(qa,ra)
+local sa=la[ra]
+if sa~=nil then return sa end
+local ta=ma[ra]
+if ta~=nil then return ta(qa)end
 return nil
 end
-local function pa(qa,ra,sa)
-local ta=ma[ra]
-if ta~=nil then ta(qa,sa);return end
-if la[ra]~=nil or ka[ra]~=nil then ga(2,"%s.%s is read-only",ja,y(ra))end
-ga(2,"%s has no property '%s'",ja,y(ra))
+local function qa(ra,sa,ta)
+local ua=na[sa]
+if ua~=nil then ua(ra,ta);return end
+if ma[sa]~=nil or la[sa]~=nil then ga(2,"%s.%s is read-only",ka,y(sa))end
+ga(2,"%s has no property '%s'",ka,y(sa))
 end
-local qa=ia.safe or{}
-local ra=ia.kind=="entity"
-local function sa(ta,ua)
-if ua=="next"and ka.next==nil then return nil end
-if ra and not qa[ua]and not V(z(ta,"handle")or 0)then
-ga(2,"%s does not exist (accessing '%s')",y(ta),y(ua))
+local ra=ja.safe or{}
+local sa=ja.kind=="entity"
+local function ta(ua,va)
+if va=="next"and la.next==nil then return nil end
+if sa and not ra[va]and not V(z(ua,"handle")or 0)then
+ga(2,"%s does not exist (accessing '%s')",y(ua),y(va))
 end
-local va=ka[ua]
-if va~=nil then return va end
-local wa=la[ua]
-if wa~=nil then return wa(ta)end
-ga(2,"%s has no member '%s'",ja,y(ua))
+local wa=la[va]
+if wa~=nil then return wa end
+local xa=ma[va]
+if xa~=nil then return xa(ua)end
+ga(2,"%s has no member '%s'",ka,y(va))
 end
-local function ta(ua,va,wa)
-if ra and ma[va]~=nil and not V(z(ua,"handle")or 0)then
-ga(2,"%s does not exist (writing '%s')",y(ua),y(va))
+local function ua(va,wa,xa)
+if sa and na[wa]~=nil and not V(z(va,"handle")or 0)then
+ga(2,"%s does not exist (writing '%s')",y(va),y(wa))
 end
-return pa(ua,va,wa)
+return qa(va,wa,xa)
 end
-ia.index,ia.newindex,ia.dindex,ia.dnewindex=oa,pa,sa,ta
-na.__index=e.debug and sa or oa
-na.__newindex=e.debug and ta or pa
-na.__eq=ia.eq or function(ua,va)return z(ua,"handle")==z(va,"handle")end
-na.__tostring=ia.tostring or function(ua)return("%s(%s)"):format(ja,y(ua.handle))end
+ja.index,ja.newindex,ja.dindex,ja.dnewindex=pa,qa,ta,ua
+oa.__index=e.debug and ta or pa
+oa.__newindex=e.debug and ua or qa
+oa.__eq=ja.eq or function(va,wa)return z(va,"handle")==z(wa,"handle")end
+oa.__tostring=ja.tostring or function(va)return("%s(%s)"):format(ka,y(va.handle))end
 end
-function ba.finalize(ia)
-local ja=ia.parent
-if ja then
-local ka={}
-for la,ma in E({"methods","getters","setters"})do
-for na in D(ia[ma])do ka[na]=true end
+function ba.finalize(ja)
+local ka=ja.parent
+if ka then
+local la={}
+for ma,na in E({"methods","getters","setters"})do
+for oa in D(ja[na])do la[oa]=true end
 end
-for la,ma in E({"methods","getters","setters"})do
-local na=ia[ma]
-for oa,pa in D(ja[ma])do
-if not ka[oa]then na[oa]=pa end
+for ma,na in E({"methods","getters","setters"})do
+local oa=ja[na]
+for pa,qa in D(ka[na])do
+if not la[pa]then oa[pa]=qa end
 end
 end
-ia.safe=ia.safe or ja.safe
+ja.safe=ja.safe or ka.safe
 end
-ha(ia)
-local ka,la,ma,na=ia.mt,ia.cache,ia.entityType,ia.name
-local oa=ia.wrap
-if not oa then
-if ia.kind=="entity"then
-oa=function(pa)
-if pa==nil or pa==0 then return nil end
-if q(pa)=="table"then return pa end
-local qa=la[pa]
-if qa~=nil and C(qa)==ka then return qa end
-if e.debug and ma and V(pa)and W(pa)~=ma then
-ga(3,"%s(%s): handle is not a %s (GetEntityType = %s)",na,y(pa),na,y(W(pa)))
+ia(ja)
+local la,ma,na,oa=ja.mt,ja.cache,ja.entityType,ja.name
+local pa=ja.wrap
+if not pa then
+if ja.kind=="entity"then
+local qa=ja.others
+pa=function(ra)
+if ra==nil or ra==0 then return nil end
+if q(ra)=="table"then return ra end
+local sa=ma[ra]
+if sa~=nil and C(sa)==la then return sa end
+if e.debug and na and V(ra)and W(ra)~=na then
+ga(3,"%s(%s): handle is not a %s (GetEntityType = %s)",oa,y(ra),oa,y(W(ra)))
 end
-qa=B({handle=pa},ka)
-la[pa]=qa
-return qa
+local ta=qa[ra]
+if ta==nil then
+ta=B({handle=ra},la)
+if sa~=nil and ea[C(sa)].entityType then qa[ra]=ta;return ta end
+elseif sa~=nil then
+return ta
+else
+qa[ra]=nil
+end
+ma[ra]=ta
+return ta
 end
 else
-local pa=ia.nulls
-oa=function(qa)
-if qa==nil or pa[qa]then return nil end
-if q(qa)=="table"then return qa end
-local ra=la[qa]
-if ra~=nil then return ra end
-ra=B({handle=qa},ka)
-la[qa]=ra
-return ra
+local qa=ja.nulls
+pa=function(ra)
+if ra==nil or qa[ra]then return nil end
+if q(ra)=="table"then return ra end
+local sa=ma[ra]
+if sa~=nil then return sa end
+sa=B({handle=ra},la)
+ma[ra]=sa
+return sa
 end
 end
-ia.wrap=oa
+ja.wrap=pa
 end
-local pa,qa,ra=ia.statics,ia.staticGetters,ia.staticSetters
-local sa=ia.staticMT or{}
-sa.__call=sa.__call or function(ta,ua)return oa(ua)end
-sa.__index=sa.__index or function(ta,ua)
-local va=qa[ua]
-if va~=nil then return va()end
+local qa,ra,sa=ja.statics,ja.staticGetters,ja.staticSetters
+local ta=ja.staticMT or{}
+ta.__call=ta.__call or function(ua,va)return pa(va)end
+ta.__index=ta.__index or function(ua,va)
+local wa=ra[va]
+if wa~=nil then return wa()end
 return nil
 end
-sa.__newindex=sa.__newindex or function(ta,ua,va)
-local wa=ra[ua]
-if wa~=nil then wa(va);return end
-if qa[ua]~=nil or pa[ua]~=nil then ga(2,"%s.%s is read-only",na,y(ua))end
-ga(2,"%s has no static property '%s'",na,y(ua))
+ta.__newindex=ta.__newindex or function(ua,va,wa)
+local xa=sa[va]
+if xa~=nil then xa(wa);return end
+if ra[va]~=nil or qa[va]~=nil then ga(2,"%s.%s is read-only",oa,y(va))end
+ga(2,"%s has no static property '%s'",oa,y(va))
 end
-sa.__tostring=sa.__tostring or function()return"fx."..na end
-if pa.is==nil then
-pa.is=function(ta)return ba.instanceOf(ta,na)end
+ta.__tostring=ta.__tostring or function()return"fx."..oa end
+if qa.is==nil then
+qa.is=function(ua)return ba.instanceOf(ua,oa)end
 end
-ia.staticMT=sa
-ia.static=B(pa,sa)
-if ia.afterFinalize then ia.afterFinalize(ia.static)end
-if ba.msgpackSetup then ba.msgpackSetup(ia)end
-return ia.static
+ja.staticMT=ta
+ja.static=B(qa,ta)
+if ja.afterFinalize then ja.afterFinalize(ja.static)end
+if ba.msgpackSetup then ba.msgpackSetup(ja)end
+return ja.static
 end
-function ba.finalizeModule(ia)
-local ja,ka,la,ma=ia.name,ia.statics,ia.staticGetters,ia.staticSetters
-return B(ka,{
-__index=function(na,oa)local pa=la[oa];if pa~=nil then return pa()end return nil end,
-__newindex=function(na,oa,pa)
-local qa=ma[oa]
-if qa~=nil then qa(pa);return end
-if la[oa]~=nil or ka[oa]~=nil then ga(2,"%s.%s is read-only",ja,y(oa))end
-ga(2,"%s has no property '%s'",ja,y(oa))
+function ba.finalizeModule(ja)
+local ka,la,ma,na=ja.name,ja.statics,ja.staticGetters,ja.staticSetters
+return B(la,{
+__index=function(oa,pa)local qa=ma[pa];if qa~=nil then return qa()end return nil end,
+__newindex=function(oa,pa,qa)
+local ra=na[pa]
+if ra~=nil then ra(qa);return end
+if ma[pa]~=nil or la[pa]~=nil then ga(2,"%s.%s is read-only",ka,y(pa))end
+ga(2,"%s has no property '%s'",ka,y(pa))
 end,
-__tostring=function()return"fx."..ja end,
-__call=ia.call and function(na,...)return ia.call(...)end or nil,
+__tostring=function()return"fx."..ka end,
+__call=ja.call and function(oa,...)return ja.call(...)end or nil,
 })
 end
-function ba.setDebug(ia)
-e.debug=not not ia
-for ja=1,#da do
-local ka=da[ja]
-if ka.mt and ka.index then
-ka.mt.__index=ia and ka.dindex or ka.index
-ka.mt.__newindex=ia and ka.dnewindex or ka.newindex
+function ba.setDebug(ja)
+e.debug=not not ja
+for ka=1,#da do
+local la=da[ka]
+if la.mt and la.index then
+la.mt.__index=ja and la.dindex or la.index
+la.mt.__newindex=ja and la.dnewindex or la.newindex
 end
 end
 end
-function ba.lazyWrap(ia)
-local ja
-return function(ka)
-if ka==nil then return nil end
-if not ja then ja=ba.typeOf(ia).wrap end
-return ja(ka)
+function ba.lazyWrap(ja)
+local ka
+return function(la)
+if la==nil then return nil end
+if not ka then ka=ba.typeOf(ja).wrap end
+return ka(la)
 end
 end
-function ba.forget(ia)
-local ja=z(ia,"handle")
-local ka=ca[(C(ia).__name or""):sub(4)]
-local la=ka and ka.cache or fa
-if ja and la[ja]==ia then la[ja]=nil end
+function ba.forget(ja)
+local ka=z(ja,"handle")
+local la=ca[(C(ja).__name or""):sub(4)]
+if not ka or not la then return end
+if la.kind=="entity"then return ha(ka)end
+local ma=la.cache
+if ma[ka]==ja then ma[ka]=nil end
 end
-function ba.toHandle(ia)
-if q(ia)=="table"then return ia.handle end
-return ia
+function ba.toHandle(ja)
+if q(ja)=="table"then return ja.handle end
+return ja
 end
-local ia={}
-local ja,ka=0,false
-local function la()
-while ja>0 do
-local ma=1
-while ma<=ja do
-local na,oa=G(ia[ma])
-if not na or oa then
-if not na then aa("^1[fx] poll task error: "..y(oa).."^7\n")end
-J(ia,ma)
-ja=ja-1
+local ja={}
+local ka,la=0,false
+local function ma()
+while ka>0 do
+local na=1
+while na<=ka do
+local oa,pa=G(ja[na])
+if not oa or pa then
+if not oa then aa("^1[fx] poll task error: "..y(pa).."^7\n")end
+J(ja,na)
+ka=ka-1
 else
-ma=ma+1
+na=na+1
 end
 end
-if ja>0 then Y(0)end
+if ka>0 then Y(0)end
 end
-ka=false
+la=false
 end
-function ba.addTask(ma)
-ja=ja+1
-ia[ja]=ma
-if not ka then
-ka=true
-Z(la)
+function ba.addTask(na)
+ka=ka+1
+ja[ka]=na
+if not la then
+la=true
+Z(ma)
 end
 end
-local ma=10000
-ba.DEFAULT_TIMEOUT=ma
-function ba.waitUntil(na,oa,pa,...)
-local qa=O()
-local ra=F("#",...)
-if oa()then Q(qa,...);return qa end
-local sa=ra>0 and H(...)or nil
-local ta=X()+(pa or ma)
-ba.addTask(function()
-local ua,va=G(oa)
-if not ua then R(qa,va);return true end
-if va then
-if sa then Q(qa,I(sa,1,sa.n))else Q(qa)end
-return true
-end
-if X()>ta then
-R(qa,S("TimeoutError",na..": timed out after "..y(pa or ma).." ms"))
-return true
-end
-return false
-end)
-return qa
-end
-function ba.load(na,oa,pa,qa,ra,sa,...)
-local ta=...
-if ra and not ra(...)then
-return j.reject(S("Error",("%s: invalid %s '%s'"):format(na,oa,y(ta))))
-end
-local ua=H(...)
-pa(...)
-if qa(...)then return j.resolve(ta)end
-return ba.waitUntil(na,function()return qa(I(ua,1,ua.n))end,sa,ta)
-end
-local function na(oa,pa,qa,...)
-if qa==1 then return false end
-if qa==2 then Q(oa,...);return true end
-R(oa,S("Error",pa..": invalid handle (status "..y(qa)..")"))
-return true
-end
-function ba.pollStatus(oa,pa,qa)
+local na=10000
+ba.DEFAULT_TIMEOUT=na
+function ba.waitUntil(oa,pa,qa,...)
 local ra=O()
-local sa=X()+(qa or ma)
+local sa=F("#",...)
+if pa()then Q(ra,...);return ra end
+local ta=sa>0 and H(...)or nil
+local ua=X()+(qa or na)
 ba.addTask(function()
-local ta,ua=G(function()return na(ra,oa,pa())end)
-if not ta then R(ra,ua);return true end
-if ua then return true end
-if X()>sa then
-R(ra,S("TimeoutError",oa..": timed out"))
+local va,wa=G(pa)
+if not va then R(ra,wa);return true end
+if wa then
+if ta then Q(ra,I(ta,1,ta.n))else Q(ra)end
+return true
+end
+if X()>ua then
+R(ra,S("TimeoutError",oa..": timed out after "..y(qa or na).." ms"))
 return true
 end
 return false
 end)
 return ra
 end
-function ba.bool(oa)
-if oa==nil then return nil end
+function ba.load(oa,pa,qa,ra,sa,ta,...)
+local ua=...
+if sa and not sa(...)then
+return j.reject(S("Error",("%s: invalid %s '%s'"):format(oa,pa,y(ua))))
+end
+local va=H(...)
+qa(...)
+if ra(...)then return j.resolve(ua)end
+return ba.waitUntil(oa,function()return ra(I(va,1,va.n))end,ta,ua)
+end
+local function oa(pa,qa,ra,...)
+if ra==1 then return false end
+if ra==2 then Q(pa,...);return true end
+R(pa,S("Error",qa..": invalid handle (status "..y(ra)..")"))
+return true
+end
+function ba.pollStatus(pa,qa,ra)
+local sa=O()
+local ta=X()+(ra or na)
+ba.addTask(function()
+local ua,va=G(function()return oa(sa,pa,qa())end)
+if not ua then R(sa,va);return true end
+if va then return true end
+if X()>ta then
+R(sa,S("TimeoutError",pa..": timed out"))
+return true
+end
+return false
+end)
+return sa
+end
+function ba.bool(pa)
+if pa==nil then return nil end
 return function(...)
-local pa=oa(...)
-return pa~=false and pa~=0 and pa~=nil
+local qa=pa(...)
+return qa~=false and qa~=0 and qa~=nil
 end
 end
-function ba.int(oa)
-if K(oa)=="float"then return L((M(oa)))or 0 end
-return oa
-end
-function ba.fail(oa)
-return j.reject(S("Error",oa))
-end
-local oa=GetHashKey
-function ba.hash(pa)
-local qa=q(pa)
-if qa=="string"then return oa(pa)end
-if qa=="table"then return pa.handle end
+function ba.int(pa)
+if K(pa)=="float"then return L((M(pa)))or 0 end
 return pa
 end
-local pa={}
-function ba.proxyHandle(qa)return z(qa,pa).handle end
-function ba.proxy(qa,ra,sa,ta)
-local ua=B({},{__mode="k"})
-local va={}
-for wa,xa in D(ra)do
-va[wa]=function(...)
-local ya,za=G(xa,...)
-if not ya then u(za,2)end
-return za
+function ba.fail(pa)
+return j.reject(S("Error",pa))
 end
+local pa=GetHashKey
+function ba.hash(qa)
+local ra=q(qa)
+if ra=="string"then return pa(qa)end
+if ra=="table"then return qa.handle end
+return qa
 end
-local wa={
-__index=function(wa,xa)
-local ya=va[xa]
-if ya then return ya end
-local za,Aa=G(sa,z(wa,pa).handle,xa)
+local qa={}
+function ba.proxyHandle(ra)return z(ra,qa).handle end
+function ba.proxy(ra,sa,ta,ua)
+local va=B({},{__mode="k"})
+local wa={}
+for xa,ya in D(sa)do
+wa[xa]=function(...)
+local za,Aa=G(ya,...)
 if not za then u(Aa,2)end
 return Aa
+end
+end
+local xa={
+__index=function(xa,ya)
+local za=wa[ya]
+if za then return za end
+local Aa,Ba=G(ta,z(xa,qa).handle,ya)
+if not Aa then u(Ba,2)end
+return Ba
 end,
-__newindex=function(wa,xa,ya)
-local za,Aa=G(ta,z(wa,pa).handle,xa,ya)
-if not za then u(Aa,2)end
+__newindex=function(xa,ya,za)
+local Aa,Ba=G(ua,z(xa,qa).handle,ya,za)
+if not Aa then u(Ba,2)end
 end,
-__tostring=function(wa)return y(z(wa,pa)).."."..qa end,
+__tostring=function(xa)return y(z(xa,qa)).."."..ra end,
 }
-return function(xa)
-local ya=ua[xa]
-if not ya then ya=B({[pa]=xa},wa);ua[xa]=ya end
-return ya
+return function(ya)
+local za=va[ya]
+if not za then za=B({[qa]=ya},xa);va[ya]=za end
+return za
 end
 end
 return ba
@@ -16570,142 +16593,151 @@ local Q,R,S=SetModelAsNoLongerNeeded,HasModelLoaded,RequestModel
 local U=Citizen.InvokeNative
 local V=a.Promise
 local W=V._internal.newError
-local X,Y,Z,_=setmetatable,d,tostring,error
+local X,Y,Z,_,aa=setmetatable,d,tostring,error,rawequal
 k.safe={exists=true,handle=true,readyAsync=true,states=true,state=true}
-m.exists=function(aa)
-local ba=L(aa.handle)
-return ba~=false and ba~=0 and ba~=nil
+m.exists=function(ba)
+local ca=L(ba.handle)
+return ca~=false and ca~=0 and ca~=nil
 end
-local aa=X({},{__mode="k"})
-m.states=function(ba)
-local ca=aa[ba]
-if ca~=nil and b.states.bagOf(ca)==b.states.entityBagName(ba.handle)then return ca end
-ca=b.states.entity(ba)
-aa[ba]=ca
-return ca
+local ba=X({},{__mode="k"})
+m.states=function(ca)
+local da=ba[ca]
+if da~=nil and b.states.bagOf(da)==b.states.entityBagName(ca.handle)then return da end
+da=b.states.entity(ca)
+ba[ca]=da
+return da
 end
 m.state=m.states
-l.readyAsync=function(ba,ca)
-local da=ba.handle
-local ea=b.netIntent[ba]
-return b.waitUntil(Z(ba)..":readyAsync",function()
-if not L(da)then return false end
-if ea or N(da)then
-return N(da)and O(da)~=0
+l.readyAsync=function(ca,da)
+local ea=ca.handle
+local fa=b.netIntent[ca]
+return b.waitUntil(Z(ca)..":readyAsync",function()
+if not L(ea)then return false end
+if fa or N(ea)then
+return N(ea)and O(ea)~=0
 end
 return true
-end,ca,ba)
+end,da,ca)
 end
-local ba,ca=NetworkRequestControlOfEntity,NetworkHasControlOfEntity
-local da,ea,fa=
+local ca,da=NetworkRequestControlOfEntity,NetworkHasControlOfEntity
+local ea,fa,ga=
 RequestCollisionAtCoord,HasCollisionLoadedAroundEntity,GetEntityCoords
-local function ga(ha,ia)
-return function()_(W("Error",("%s:%s: the entity no longer exists"):format(Z(ha),ia)),0)end
+local function ha(ia,ja)
+return function()_(W("Error",("%s:%s: the entity no longer exists"):format(Z(ia),ja)),0)end
 end
-l.takeControlAsync=function(ha,ia)
-local ja=ha.handle
-if not N(ja)or ca(ja)then return V.resolve(ha)end
-local ka=false
-return b.waitUntil(Z(ha)..":takeControlAsync",function()
-if not L(ja)then ka=true;return true end
-if ca(ja)then return true end
-ba(ja)
+l.takeControlAsync=function(ia,ja)
+local ka=ia.handle
+if not N(ka)or da(ka)then return V.resolve(ia)end
+local la=false
+return b.waitUntil(Z(ia)..":takeControlAsync",function()
+if not L(ka)then la=true;return true end
+if da(ka)then return true end
+ca(ka)
 return false
-end,ia):next(function()
-if ka then ga(ha,"takeControlAsync")()end
-return ha
+end,ja):next(function()
+if la then ha(ia,"takeControlAsync")()end
+return ia
 end)
 end
-l.loadCollisionAsync=function(ha,ia)
-local ja=ha.handle
-local ka=false
-return b.waitUntil(Z(ha)..":loadCollisionAsync",function()
-if not L(ja)then ka=true;return true end
-if ea(ja)then return true end
-local la=fa(ja,false)
-da(la.x,la.y,la.z)
+l.loadCollisionAsync=function(ia,ja)
+local ka=ia.handle
+local la=false
+return b.waitUntil(Z(ia)..":loadCollisionAsync",function()
+if not L(ka)then la=true;return true end
+if fa(ka)then return true end
+local ma=ga(ka,false)
+ea(ma.x,ma.y,ma.z)
 return false
-end,ia):next(function()
-if ka then ga(ha,"loadCollisionAsync")()end
-return ha
+end,ja):next(function()
+if la then ha(ia,"loadCollisionAsync")()end
+return ia
 end)
 end
-l.invoke=function(ha,ia,...)
-return U(ia,ha.handle,...)
+l.invoke=function(ia,ja,...)
+return U(ja,ia.handle,...)
 end
-local ha={b.lazyWrap("Ped"),b.lazyWrap("Vehicle"),b.lazyWrap("Object")}
-local ia,ja=b.entityCache,k.mt
-k.wrap=function(ka)
-if ka==nil or ka==0 then return nil end
-if Y(ka)=="table"then return ka end
-local la=ha[M(ka)]
-if la then return la(ka)end
-local ma=ia[ka]
-if ma~=nil then return ma end
-ma=X({handle=ka},ja)
-ia[ka]=ma
-return ma
+local ia={b.lazyWrap("Ped"),b.lazyWrap("Vehicle"),b.lazyWrap("Object")}
+local ja={}
+local ka,la,ma=b.entityCache,k.mt,getmetatable
+k.wrap=function(na)
+if na==nil or na==0 then return nil end
+if Y(na)=="table"then return na end
+local oa,pa=M(na),ka[na]
+if pa~=nil and ma(pa)==ja[oa]then return pa end
+local qa=ia[oa]
+if qa then
+local ra=qa(na)
+if pa~=nil then
+ja[oa]=ma(ra)
+if not aa(pa,ra)then b.setEntityWrapper(na,ra)end
 end
-local ka=b.DEFAULT_TIMEOUT
-function b.loadModel(la,ma,na)
-return b.load(la,"model",S,R,nil,na,ma)
+return ra
 end
-function b.makeCreate(la,ma,na,oa)
-oa=oa or b.loadModel
-return function(pa,...)
-local qa=b.hash(pa)
-if Y(qa)~="number"or not ma(qa)then
-return V.reject(W("Error",("%s: invalid model '%s'"):format(la,Z(pa))))
+if pa~=nil then return pa end
+pa=X({handle=na},la)
+ka[na]=pa
+return pa
 end
-local ra=H(...)
-local sa=ra[ra.n]
-local ta=Y(sa)=="table"and sa.timeout or ka
-return oa(la,qa,ta):next(function()
-local ua=na(qa,I(ra,1,ra.n))
-Q(qa)
-if not ua then _(la..": creation failed (native returned 0)",0)end
-return ua:readyAsync(ta):next(nil,function(va)
-if L(ua.handle)then J(ua.handle)end
-b.forget(ua)
-return V.reject(va)
+local na=b.DEFAULT_TIMEOUT
+function b.loadModel(oa,pa,qa)
+return b.load(oa,"model",S,R,nil,qa,pa)
+end
+function b.makeCreate(oa,pa,qa,ra)
+ra=ra or b.loadModel
+return function(sa,...)
+local ta=b.hash(sa)
+if Y(ta)~="number"or not pa(ta)then
+return V.reject(W("Error",("%s: invalid model '%s'"):format(oa,Z(sa))))
+end
+local ua=H(...)
+local va=ua[ua.n]
+local wa=Y(va)=="table"and va.timeout or na
+return ra(oa,ta,wa):next(function()
+local xa=qa(ta,I(ua,1,ua.n))
+Q(ta)
+if not xa then _(oa..": creation failed (native returned 0)",0)end
+return xa:readyAsync(wa):next(nil,function(ya)
+if L(xa.handle)then J(xa.handle)end
+b.forget(xa)
+return V.reject(ya)
 end)
 end)
 end
 end
-function b.requireLoaded(la,ma,na,oa)
-if(oa or R)(ma)then return true end
+function b.requireLoaded(oa,pa,qa,ra)
+if(ra or R)(pa)then return true end
 if a.debug then
-_(("%s: model '%s' is not loaded (use the Promise version, or load it first)"):format(la,Z(na)),3)
+_(("%s: model '%s' is not loaded (use the Promise version, or load it first)"):format(oa,Z(qa)),3)
 end
 return false
 end
-function b.heading(la,ma)
-if ma~=nil then return ma+0.0 end
-if Y(la)=="vector4"then return la.w+0.0 end
+function b.heading(oa,pa)
+if pa~=nil then return pa+0.0 end
+if Y(oa)=="vector4"then return oa.w+0.0 end
 return 0.0
 end
-local la,ma,na=
+local oa,pa,qa=
 FreezeEntityPosition,SetEntityCoordsNoOffset,SetEntityHeading
-l.teleportAsync=function(oa,pa,qa)
-local ra=oa.handle
-local sa,ta,ua=pa.x+0.0,pa.y+0.0,pa.z+0.0
-local va=qa and qa.timeout
-local wa=qa and qa.heading or(Y(pa)=="vector4"and pa.w or nil)
-la(ra,true)
-ma(ra,sa,ta,ua,false,false,false)
-local function xa()
-if not(qa and qa.ground)then return nil end
-return a.Game.getGroundZAsync(K(sa,ta,ua),va):next(function(ya)
-ma(ra,sa,ta,ya,false,false,false)
+l.teleportAsync=function(ra,sa,ta)
+local ua=ra.handle
+local va,wa,xa=sa.x+0.0,sa.y+0.0,sa.z+0.0
+local ya=ta and ta.timeout
+local za=ta and ta.heading or(Y(sa)=="vector4"and sa.w or nil)
+oa(ua,true)
+pa(ua,va,wa,xa,false,false,false)
+local function Aa()
+if not(ta and ta.ground)then return nil end
+return a.Game.getGroundZAsync(K(va,wa,xa),ya):next(function(Ba)
+pa(ua,va,wa,Ba,false,false,false)
 end)
 end
-return l.loadCollisionAsync(oa,va):next(xa):next(function()
-if wa then na(ra,wa+0.0)end
-la(ra,false)
-return oa
-end,function(ya)
-la(ra,false)
-return V.reject(ya)
+return l.loadCollisionAsync(ra,ya):next(Aa):next(function()
+if za then qa(ua,za+0.0)end
+oa(ua,false)
+return ra
+end,function(Ba)
+oa(ua,false)
+return V.reject(Ba)
 end)
 end
 end
@@ -55968,7 +56000,7 @@ local x=u("shared/promise.lua",{
 SetTimeout=Citizen.SetTimeout,ClearTimeout=Citizen.ClearTimeout,Await=Citizen.Await,
 CreateThreadNow=Citizen.CreateThreadNow,trace=Citizen.Trace,config=w,
 })
-local y={__fx=true,version="0.6.0",Promise=x.Promise,async=x.async,await=x.await}
+local y={__fx=true,version="0.7.0",Promise=x.Promise,async=x.async,await=x.await}
 local z=u("shared/core.lua",{fx=y,config=w,Promise=x.Promise,isServer=p})
 z.msgpack=u("shared/msgpack.lua",{rt=z})
 j(y,"msgpack",z.msgpack)

@@ -1,0 +1,38 @@
+export declare const AudDamageReason: Readonly<{
+    readonly AUD_DAMAGE_REASON_DEFAULT: 0;
+    readonly AUD_DAMAGE_REASON_FALLING: 1;
+    readonly AUD_DAMAGE_REASON_SUPER_FALLING: 2;
+    readonly AUD_DAMAGE_REASON_SCREAM_PANIC: 3;
+    readonly AUD_DAMAGE_REASON_SCREAM_PANIC_SHORT: 4;
+    readonly AUD_DAMAGE_REASON_SCREAM_SCARED: 5;
+    readonly AUD_DAMAGE_REASON_SCREAM_SHOCKED: 6;
+    readonly AUD_DAMAGE_REASON_SCREAM_TERROR: 7;
+    readonly AUD_DAMAGE_REASON_ON_FIRE: 8;
+    readonly AUD_DAMAGE_REASON_DROWNING: 9;
+    /** drowning on the surface of water, after we time out */
+    readonly AUD_DAMAGE_REASON_SURFACE_DROWNING: 10;
+    readonly AUD_DAMAGE_REASON_INHALE: 11;
+    readonly AUD_DAMAGE_REASON_EXHALE: 12;
+    readonly AUD_DAMAGE_REASON_POST_FALL_GRUNT: 13;
+    readonly AUD_DAMAGE_REASON_ENTERING_RAGDOLL_DEATH: 14;
+    readonly AUD_DAMAGE_REASON_EXPLOSION: 15;
+    readonly AUD_DAMAGE_REASON_MELEE: 16;
+    readonly AUD_DAMAGE_REASON_SHOVE: 17;
+    readonly AUD_DAMAGE_REASON_WHEEZE: 18;
+    readonly AUD_DAMAGE_REASON_COUGH: 19;
+    readonly AUD_DAMAGE_REASON_TAZER: 20;
+    readonly AUD_DAMAGE_REASON_EXHAUSTION: 21;
+    readonly AUD_DAMAGE_REASON_CLIMB_LARGE: 22;
+    readonly AUD_DAMAGE_REASON_CLIMB_SMALL: 23;
+    readonly AUD_DAMAGE_REASON_JUMP: 24;
+    readonly AUD_DAMAGE_REASON_COWER: 25;
+    readonly AUD_DAMAGE_REASON_WHIMPER: 26;
+    readonly AUD_DAMAGE_REASON_DYING_MOAN: 27;
+    readonly AUD_DAMAGE_REASON_CYCLING_EXHALE: 28;
+    readonly AUD_DAMAGE_REASON_PAIN_RAPIDS: 29;
+    readonly AUD_DAMAGE_REASON_SNEEZE: 30;
+    readonly AUD_DAMAGE_REASON_MELEE_SMALL_GRUNT: 31;
+    readonly AUD_DAMAGE_REASON_MELEE_LARGE_GRUNT: 32;
+    readonly AUD_DAMAGE_REASON_POST_FALL_GRUNT_LOW: 33;
+}>;
+export type AudDamageReason = (typeof AudDamageReason)[keyof typeof AudDamageReason];

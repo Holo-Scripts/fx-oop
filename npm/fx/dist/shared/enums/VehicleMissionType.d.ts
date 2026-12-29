@@ -1,0 +1,22 @@
+export declare const VehicleMissionType: Readonly<{
+    readonly None: 0;
+    readonly Cruise: 1;
+    readonly Ram: 2;
+    readonly Block: 3;
+    readonly GoTo: 4;
+    readonly Stop: 5;
+    readonly Attack: 6;
+    readonly Follow: 7;
+    readonly Flee: 8;
+    readonly Circle: 9;
+    readonly Escort: 12;
+    readonly GoToRacing: 14;
+    readonly FollowRecording: 15;
+    readonly PoliceBehaviour: 16;
+    readonly Land: 19;
+    readonly LandAndWait: 20;
+    readonly Crash: 21;
+    readonly PullOver: 22;
+    readonly HeliProtect: 23;
+}>;
+export type VehicleMissionType = (typeof VehicleMissionType)[keyof typeof VehicleMissionType];

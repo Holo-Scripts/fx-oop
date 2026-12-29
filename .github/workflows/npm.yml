@@ -1,0 +1,39 @@
+name: npm
+
+# Separate from the Release workflow: a failed publish leaves the release alone, and this run can be started again.
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: npm
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'Holo-Scripts/fx-oop'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # the OpenID Connect token of npm trusted publishing
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Publish the package
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          # a run started again skips what the first one published
+          if [ "$(npm view "@holoscripts/fx@$version" version 2>/dev/null || true)" = "$version" ]; then
+            echo "@holoscripts/fx@$version is already published"
+          else
+            npm publish ./npm/fx --access public --ignore-scripts
+          fi

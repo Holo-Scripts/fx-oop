@@ -1,0 +1,20 @@
+export declare const VehicleType: Readonly<{
+    readonly VEHICLE_TYPE_NONE: -1;
+    readonly VEHICLE_TYPE_CAR: 0;
+    readonly VEHICLE_TYPE_PLANE: 1;
+    readonly VEHICLE_TYPE_TRAILER: 2;
+    readonly VEHICLE_TYPE_QUADBIKE: 3;
+    readonly VEHICLE_TYPE_DRAFT: 4;
+    readonly VEHICLE_TYPE_SUBMARINECAR: 5;
+    readonly VEHICLE_TYPE_AMPHIBIOUS_AUTOMOBILE: 6;
+    readonly VEHICLE_TYPE_AMPHIBIOUS_QUADBIKE: 7;
+    readonly VEHICLE_TYPE_HELI: 8;
+    readonly VEHICLE_TYPE_BLIMP: 9;
+    readonly VEHICLE_TYPE_AUTOGYRO: 10;
+    readonly VEHICLE_TYPE_BIKE: 11;
+    readonly VEHICLE_TYPE_BICYCLE: 12;
+    readonly VEHICLE_TYPE_BOAT: 13;
+    readonly VEHICLE_TYPE_TRAIN: 14;
+    readonly VEHICLE_TYPE_SUBMARINE: 15;
+}>;
+export type VehicleType = (typeof VehicleType)[keyof typeof VehicleType];

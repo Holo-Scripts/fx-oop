@@ -1,0 +1,24 @@
+export declare const MpSettingSpawn: Readonly<{
+    readonly MP_SETTING_SPAWN_NULL: 0;
+    readonly MP_SETTING_SPAWN_PROPERTY: 1;
+    readonly MP_SETTING_SPAWN_LAST_POSITION: 2;
+    readonly MP_SETTING_SPAWN_GARAGE: 3;
+    readonly MP_SETTING_SPAWN_RANDOM: 4;
+    readonly MP_SETTING_SPAWN_PRIVATE_YACHT: 5;
+    readonly MP_SETTING_SPAWN_OFFICE: 6;
+    readonly MP_SETTING_SPAWN_CLUBHOUSE: 7;
+    readonly MP_SETTING_SPAWN_IE_WAREHOUSE: 8;
+    readonly MP_SETTING_SPAWN_BUNKER: 9;
+    readonly MP_SETTING_SPAWN_HANGAR: 10;
+    readonly MP_SETTING_SPAWN_DEFUNCT_BASE: 11;
+    readonly MP_SETTING_SPAWN_NIGHTCLUB: 12;
+    readonly MP_SETTING_SPAWN_ARENA_GARAGE: 13;
+    readonly MP_SETTING_SPAWN_CASINO_APARTMENT: 14;
+    readonly MP_SETTING_SPAWN_ARCADE: 15;
+    readonly MP_SETTING_SPAWN_SUBMARINE: 16;
+    readonly MP_SETTING_SPAWN_CAR_MEET: 17;
+    readonly MP_SETTING_SPAWN_AUTO_SHOP: 18;
+    readonly MP_SETTING_SPAWN_FIXER_HQ: 19;
+    readonly MP_SETTING_SPAWN_MAX: 20;
+}>;
+export type MpSettingSpawn = (typeof MpSettingSpawn)[keyof typeof MpSettingSpawn];

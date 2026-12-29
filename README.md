@@ -184,3 +184,27 @@ include and how fixes are taken in.
 ## License
 
 [MIT](LICENSE).
+
+## TypeScript and JavaScript
+
+fx is also an npm package, bundled into your own resource instead of depending on the `fx` resource. It is released
+at the same version as the Lua resource:
+
+```
+npm install @holoscripts/fx
+```
+
+```ts
+import { Command, Player, Vehicle } from "@holoscripts/fx/client";
+
+Command.register("car", async () => {
+  const ped = Player.ped;
+  if (!ped) return;
+  const veh = await Vehicle.createAsync("adder", ped.position, ped.heading);
+  ped.setIntoVehicle(veh, -1);
+});
+```
+
+Client scripts import `@holoscripts/fx/client`, server scripts `@holoscripts/fx/server`, and code bundled into both
+`@holoscripts/fx/shared`. Setup and bundling are in the
+[package README](https://www.npmjs.com/package/@holoscripts/fx). The `npm/` folder holds the published files.

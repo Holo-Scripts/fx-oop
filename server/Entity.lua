@@ -409,7 +409,7 @@ local SetEntityOrphanMode, SetEntityRoutingBucket = SetEntityOrphanMode, SetEnti
 local InvokeNative = Citizen.InvokeNative
 local P = fx.Promise
 local newError = P._internal.newError
-local setmetatable, type, tostring = setmetatable, type, tostring
+local setmetatable, type, tostring, rawequal = setmetatable, type, tostring, rawequal
 
 T.safe = { exists = true, handle = true, readyAsync = true, states = true, state = true }
 
@@ -457,16 +457,26 @@ end
 
 ---@type (fun(h: integer): fx.Entity?)[] By GetEntityType value
 local byType = { rt.lazyWrap("Ped"), rt.lazyWrap("Vehicle"), rt.lazyWrap("Object") }
-local cache, mt = rt.entityCache, T.mt
+---@type table<integer, table> Instance metatable by GetEntityType value
+local classMT = {}
+local cache, mt, getmetatable = rt.entityCache, T.mt, getmetatable
 ---@param h fx.Entity|integer|nil
 ---@return fx.Entity?
 T.wrap = function(h)
   if h == nil or h == 0 then return nil end
   if type(h) == "table" then return h end
   ---@cast h integer
-  local w = byType[GetEntityType(h)]
-  if w then return w(h) end
-  local o = cache[h]
+  local entityType, o = GetEntityType(h), cache[h]
+  if o ~= nil and getmetatable(o) == classMT[entityType] then return o end
+  local w = byType[entityType]
+  if w then
+    local e = w(h) --[[@as fx.Entity]]
+    if o ~= nil then
+      classMT[entityType] = getmetatable(e)
+      if not rawequal(o, e) then rt.setEntityWrapper(h, e) end
+    end
+    return e
+  end
   if o ~= nil then return o end
   o = setmetatable({ handle = h }, mt)
   cache[h] = o
